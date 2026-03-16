@@ -4,6 +4,14 @@ A pure-Janet compression library implementing tar, gzip, bzip2, xz, zstd, ZIP, a
 
 Built for learning. Every algorithm — Huffman coding, LZ77, BWT, range coding, FSE/tANS, CRC32, XXH64 — is implemented in readable Janet with explanatory comments.
 
+## Why marble
+
+Janet's standard library and spork have no compression or archive support. The few third-party options — janet-miniz (raw deflate), jlzf (LZF), janet-lzo (LZO) — are C binding wrappers, all low-activity or archived, and none covers gzip framing, bzip2, xz, zstd, tar, zip, or PNG. On the hashing side, jhydro and janetls provide cryptographic primitives via C libraries, but not the integrity checksums (CRC32, CRC64, XXH64) that compression formats require.
+
+marble fills this gap as the only pure-Janet compression library. It implements seven formats end-to-end with no C code or FFI, so it works anywhere Janet runs — no native toolchain needed. The only functional overlap with an existing package is raw DEFLATE (shared with janet-miniz), but marble adds gzip/ZIP framing, dynamic Huffman, and five additional format families that have no Janet implementation elsewhere.
+
+The primary goal is educational rather than production throughput. Each algorithm is written for readability, with comments explaining the data structures and encoding decisions. The library is suitable as a teaching reference, for environments where C dependencies are impractical, or as a starting point for format-specific tooling in pure Janet.
+
 ## Quick start
 
 ```sh
