@@ -25,8 +25,8 @@ Implement an educational, pure-Janet compression library supporting tar, gzip, x
 ### Phase 2 — DEFLATE / gzip
 - [x] huffman.janet — canonical Huffman coding with Kraft-valid length limiting
 - [x] lz.janet — LZ77 hash-chain match finder
-- [x] deflate.janet — DEFLATE compress + decompress (fixed Huffman codes)
-- [x] gzip.janet — gzip framing (interop: system gunzip reads our output)
+- [x] deflate.janet — DEFLATE compress + decompress (fixed + dynamic Huffman)
+- [x] gzip.janet — gzip framing (bidirectional interop with system gzip/gunzip)
 
 ### Phase 3 — bzip2
 - [x] rle.janet — run-length encoding (bzip2 RLE1 + RLE2)
@@ -41,17 +41,25 @@ Implement an educational, pure-Janet compression library supporting tar, gzip, x
 - [x] xz.janet — xz framing with CRC64 check
 
 ### Phase 5 — zstd
-- [x] checksum/xxhash.janet — XXH32 implementation
+- [x] checksum/xxhash.janet — XXH32 + XXH64 implementation
 - [x] fse.janet — Finite State Entropy (tANS encode/decode)
-- [x] zstd.janet — Zstandard framing (raw blocks + xxHash32 checksum)
+- [x] zstd.janet — Zstandard framing (raw blocks + XXH64 checksum)
 
 ### Phase 6 — tar + Pipeline + CLI
 - [x] tar.janet — POSIX ustar tar
 - [x] pipeline.janet — blocking composition (async stub), all 5 formats
 - [x] init.janet — top-level API for all formats
 - [x] bin/marble.janet — CLI with compress/decompress/benchmark commands
-- [x] Integration tests (7 test suites, all passing)
+- [x] Integration tests (13 test suites, all passing)
 - [x] Benchmarks vs system binaries
+
+### Phase 7 — Hardening and polish
+- [x] Dynamic Huffman codes in DEFLATE (gzip ratio within 1-2% of system gzip)
+- [x] bzip2 bidirectional interop (system bzip2 can decompress our output and vice versa)
+- [x] ZIP archive format with per-file DEFLATE (bidirectional interop)
+- [x] PNG image format with row filters + DEFLATE (marble->system interop)
+- [x] Adversarial and security test suites (malformed input, boundary conditions)
+- [x] XXH64 checksum for zstd (upgraded from XXH32)
 
 ## Benchmark Results (5KB mixed data, current)
 
@@ -89,7 +97,20 @@ Conclusion: the interpreter dispatch cost per get/put (~30ns) dominates.
 No storage format change reduces the operation count. The remaining
 2.4x gap vs system bzip2 is irreducible Janet interpretation overhead.
 
+## Interop Status
+
+| Format | Compress | Decompress | System interop |
+|--------|----------|------------|----------------|
+| gzip   | DEFLATE (LZ77 + dynamic Huffman) | yes | bidirectional |
+| bzip2  | BWT + MTF + RLE + Huffman | yes | bidirectional |
+| xz     | LZMA2 uncompressed chunks | LZMA2 uncompressed | marble->system |
+| zstd   | raw blocks + XXH64 checksum | raw + RLE | marble->system |
+| ZIP    | DEFLATE per file | yes | bidirectional |
+| PNG    | row filters + DEFLATE | yes | marble->system |
+| tar    | POSIX ustar | yes | n/a (archive only) |
+
 ## Known Limitations
-- gzip uses only fixed Huffman codes (no dynamic tables = slightly worse ratio)
-- zstd uses raw blocks (no actual compression, just framing + checksum)
-- System interop: gzip works both ways; others are self-round-trip only
+- xz uses LZMA2 uncompressed chunks only (no LZMA1 compressed chunks yet)
+- zstd uses raw blocks (no compressed block format yet — framing + XXH64 checksum work correctly)
+- PNG encode is marble->system only (system PNG tools can read our output; we do not decode arbitrary PNGs)
+- Performance gap vs system tools is primarily Janet interpreter overhead (~2-3x), not algorithmic
