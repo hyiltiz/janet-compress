@@ -1,0 +1,6 @@
+marble_sim.html
+marble_sim.py
+*.jimage
+build/
+/tmp/
+.DS_Store
