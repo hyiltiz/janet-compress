@@ -136,7 +136,7 @@ Or add as a dependency in your `project.janet`:
 
 ```janet
 (declare-project
-  :dependencies [{:url "https://github.com/marble-janet/marble.git"}])
+  :dependencies [{:url "https://github.com/hyiltiz/janet-compress.git"}])
 ```
 
 Then `(import marble)` in your code.
