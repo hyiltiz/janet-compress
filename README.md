@@ -1,5 +1,7 @@
 # marble
 
+[![CI](https://github.com/hyiltiz/janet-compress/actions/workflows/ci.yml/badge.svg)](https://github.com/hyiltiz/janet-compress/actions/workflows/ci.yml)
+
 A pure-Janet compression library implementing tar, gzip, bzip2, xz, zstd, ZIP, and PNG from scratch. No C code, no FFI, no external dependencies.
 
 Built for learning. Every algorithm — Huffman coding, LZ77, BWT, range coding, FSE/tANS, CRC32, XXH64 — is implemented in readable Janet with explanatory comments.

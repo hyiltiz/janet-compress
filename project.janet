@@ -4,7 +4,7 @@
   :version "0.1.0"
   :author "hyiltiz"
   :license "MIT"
-  :url "https://github.com/hyiltiz/marble-janet"
+  :url "https://github.com/hyiltiz/janet-compress"
   :dependencies [])
 
 (declare-source

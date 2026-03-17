@@ -1,0 +1,30 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Janet
+        uses: janet-lang/setup-janet@v2
+        with:
+          janet-version: "1.33.0"
+
+      - name: Verify modules load
+        run: make build
+
+      - name: Run tests
+        run: make test
+
+      - name: Run interop tests
+        run: make bench-interop
